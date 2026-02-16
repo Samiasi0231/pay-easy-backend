@@ -8,5 +8,5 @@ export class TopupWalletDto {
 
   @IsOptional()
   @IsString()
-  paymentMethod?: string; // 'paystack' | 'flutterwave'
+  paymentMethod?: string; 
 }

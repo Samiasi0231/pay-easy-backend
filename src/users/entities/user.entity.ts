@@ -9,32 +9,32 @@ export class User {
   @Column()
   fullName: string;
 
-  @Column({ unique: true })
+  @Column()
   email: string;
 
-  @Column({ unique: true })
+  @Column()
   phone: string;
 
   @Column({ select: false })
   password: string;
 
-  @Column({ default: true })
-  isActive: boolean;
+  @Column()
+  isActive: boolean = true;
 
-  @Column({ default: false })
-  isEmailVerified: boolean;
+  @Column()
+  isEmailVerified: boolean = false;
 
-  @Column({ default: false })
-  isPhoneVerified: boolean;
-
-  @Column({ nullable: true })
-  avatar: string;
+  @Column()
+  isPhoneVerified: boolean = false;
 
   @Column({ nullable: true })
-  resetPasswordToken: string;
+  avatar?: string;
 
   @Column({ nullable: true })
-  resetPasswordExpires: Date;
+  resetPasswordToken?: string;
+
+  @Column({ nullable: true })
+  resetPasswordExpires?: Date;
 
   @CreateDateColumn()
   createdAt: Date;
@@ -42,7 +42,6 @@ export class User {
   @UpdateDateColumn()
   updatedAt: Date;
 
-  // Virtual property to return string ID
   get id(): string {
     return this._id.toHexString();
   }

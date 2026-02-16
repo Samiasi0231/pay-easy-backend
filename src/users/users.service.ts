@@ -1,17 +1,20 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException, Logger  } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ObjectId } from 'mongodb';
 import { User } from './entities/user.entity';
-import { UpdateUserDto } from './dot/update-user.dot';
+import { UpdateUserDto } from './dto/update-user.dto';
 
 
 @Injectable()
 export class UsersService {
+  private readonly logger = new Logger(UsersService.name);
+
   constructor(
     @InjectRepository(User)
     private usersRepository: Repository<User>,
   ) {}
+
 
   async create(userData: Partial<User>): Promise<User> {
     // Check if email already exists
@@ -36,17 +39,21 @@ export class UsersService {
     return await this.usersRepository.save(user);
   }
 
-  async findById(id: string): Promise<User> {
-    const user = await this.usersRepository.findOne({
-      where: { _id: new ObjectId(id) } as any,
-    });
-
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
-
-    return user;
+ async findById(id: string): Promise<User> {
+  this.logger.debug(`Querying database for user ID: ${id}`);
+  
+  const user = await this.usersRepository.findOne({
+    where: { _id: new ObjectId(id) } as any,
+  });
+  
+  if (!user) {
+    this.logger.warn(`User not found: ${id}`);
+    throw new NotFoundException('User not found');
   }
+  
+ this.logger.debug(`User found successfully`);
+  return user;
+}
 
   async findByEmail(email: string): Promise<User> {
     return await this.usersRepository.findOne({

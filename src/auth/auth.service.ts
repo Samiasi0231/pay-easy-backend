@@ -2,14 +2,15 @@ import {
   Injectable,
   UnauthorizedException,
   BadRequestException,
+  NotFoundException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { UsersService } from '../users/users.service';
 import { WalletService } from '../wallet/wallet.service';
-import { RegisterDto } from './dot/register.dot';
-import { LoginDto } from './dot/login.dot';
-import { ChangePasswordDto } from './dot/chnage-password.dot';
+import { RegisterDto } from './dto/register.dto';
+import { LoginDto } from './dto/login.dto';
+import { ChangePasswordDto } from './dto/chnage-password.dto';
 
 @Injectable()
 export class AuthService {
@@ -19,6 +20,7 @@ export class AuthService {
     private jwtService: JwtService,
   ) {}
 
+  // ---------------- Register ----------------
   async register(registerDto: RegisterDto) {
     // Hash password
     const hashedPassword = await bcrypt.hash(registerDto.password, 10);
@@ -29,8 +31,8 @@ export class AuthService {
       password: hashedPassword,
     });
 
-    // Create wallet for user
-    await this.walletService.create(user.id);
+    // Create wallet
+    await this.walletService.create(user._id.toString()); 
 
     // Generate JWT token
     const token = this.generateToken(user);
@@ -43,32 +45,25 @@ export class AuthService {
     };
   }
 
+  // ---------------- Login ----------------
   async login(loginDto: LoginDto) {
-    // Find user by email
     const user = await this.usersService.findByEmail(loginDto.email);
 
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    // Check password
-    const isPasswordValid = await bcrypt.compare(
-      loginDto.password,
-      user.password,
-    );
+    const isPasswordValid = await bcrypt.compare(loginDto.password, user.password);
 
     if (!isPasswordValid) {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    // Check if user is active
     if (!user.isActive) {
       throw new UnauthorizedException('Account is deactivated');
     }
 
-    // Generate JWT token
     const token = this.generateToken(user);
-
     const { password, ...userWithoutPassword } = user as any;
 
     return {
@@ -77,11 +72,14 @@ export class AuthService {
     };
   }
 
+  // ---------------- Change Password ----------------
   async changePassword(userId: string, changePasswordDto: ChangePasswordDto) {
-    // Get user with password
-    const user = await this.usersService.findByEmail(
-      (await this.usersService.findById(userId)).email,
-    );
+    // Fetch user directly by _id
+    const user = await this.usersService.findById(userId);
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
 
     // Verify current password
     const isPasswordValid = await bcrypt.compare(
@@ -94,10 +92,7 @@ export class AuthService {
     }
 
     // Hash new password
-    const hashedPassword = await bcrypt.hash(
-      changePasswordDto.newPassword,
-      10,
-    );
+    const hashedPassword = await bcrypt.hash(changePasswordDto.newPassword, 10);
 
     // Update password
     await this.usersService.updatePassword(userId, hashedPassword);
@@ -105,9 +100,10 @@ export class AuthService {
     return { message: 'Password changed successfully' };
   }
 
+  // ---------------- Generate JWT ----------------
   private generateToken(user: any): string {
     const payload = {
-      sub: user._id.toHexString(),
+      sub: user._id.toString(), 
       email: user.email,
       phone: user.phone,
     };

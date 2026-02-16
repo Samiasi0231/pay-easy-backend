@@ -1,8 +1,8 @@
 import { Controller, Post, Body, UseGuards } from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { RegisterDto } from './dot/register.dot';
-import { LoginDto } from './dot/login.dot';
-import { ChangePasswordDto } from './dot/chnage-password.dot';
+import { RegisterDto } from './dto/register.dto';
+import { LoginDto } from './dto/login.dto';
+import { ChangePasswordDto } from './dto/chnage-password.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 
@@ -23,7 +23,7 @@ export class AuthController {
   @Post('change-password')
   @UseGuards(JwtAuthGuard)
   async changePassword(
-    @CurrentUser('userId') userId: string,
+    @CurrentUser('sub') userId: string,
     @Body() changePasswordDto: ChangePasswordDto,
   ) {
     return await this.authService.changePassword(userId, changePasswordDto);

@@ -12,22 +12,22 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       secretOrKey: process.env.JWT_SECRET || 'your-super-secret-jwt-key',
     });
   }
+async validate(payload: any) {
+  const user = await this.usersService.findById(payload.sub);
 
-  async validate(payload: any) {
-    const user = await this.usersService.findById(payload.sub);
-    
-    if (!user) {
-      throw new UnauthorizedException('User not found');
-    }
-
-    if (!user.isActive) {
-      throw new UnauthorizedException('User account is deactivated');
-    }
-
-    return {
-      userId: payload.sub,
-      email: payload.email,
-      phone: payload.phone,
-    };
+  if (!user) {
+    throw new UnauthorizedException('User not found');
   }
+
+  if (!user.isActive) {
+    throw new UnauthorizedException('User account is deactivated');
+  }
+
+  // ✅ Return structured object
+  return {
+    userId: user._id.toString(),
+    email: user.email,
+  };
+}
+
 }
