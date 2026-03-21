@@ -1,4 +1,10 @@
-import { Entity, Column, ObjectIdColumn, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import {
+  Entity,
+  Column,
+  ObjectIdColumn,
+  CreateDateColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 import { ObjectId } from 'mongodb';
 
 export enum TransactionType {
@@ -11,10 +17,11 @@ export enum TransactionType {
 }
 
 export enum TransactionStatus {
-  SUCCESS = 'success',
   PENDING = 'pending',
-  FAILED = 'failed',
   PROCESSING = 'processing',
+  SUCCESS = 'success',
+  FAILED = 'failed',
+  REFUNDED = 'refunded',
 }
 
 @Entity('transactions')
@@ -28,22 +35,32 @@ export class Transaction {
   @Column()
   reference: string;
 
-  @Column() // Remove type: 'enum'
+  @Column()
   type: TransactionType;
 
-  @Column() // Remove type: 'enum' and default
-  status: TransactionStatus = TransactionStatus.PENDING; // Set default in TypeScript
+  @Column()
+  status: TransactionStatus = TransactionStatus.PENDING;
 
-  @Column() // Remove type: 'decimal'
+  @Column()
   amount: number;
 
-  @Column() // Remove type: 'decimal'
-  fee: number = 0; // Set default in TypeScript
+  @Column()
+  fee: number = 0;
 
-  @Column() // Remove type: 'decimal'
+  @Column()
   totalAmount: number;
 
-  @Column(() => Object) // Change to this for metadata
+  @Column({ nullable: true })
+  description?: string;
+
+  // ✅ VTPass request_id — used to query status or reconcile with VTPass dashboard
+  @Column({ nullable: true })
+  providerReference?: string;
+
+  @Column({ nullable: true })
+  errorMessage?: string;
+
+  @Column(() => Object)
   metadata?: {
     network?: string;
     phone?: string;
@@ -58,15 +75,6 @@ export class Transaction {
     customerName?: string;
     address?: string;
   };
-
-  @Column({ nullable: true })
-  description?: string;
-
-  @Column({ nullable: true })
-  providerReference?: string;
-
-  @Column({ nullable: true })
-  errorMessage?: string;
 
   @CreateDateColumn()
   createdAt: Date;

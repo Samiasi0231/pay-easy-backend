@@ -1,22 +1,35 @@
-import { Entity, Column, ObjectIdColumn, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import {
+  Entity,
+  Column,
+  ObjectIdColumn,
+  CreateDateColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 import { ObjectId } from 'mongodb';
 
 @Entity('wallets')
 export class Wallet {
   @ObjectIdColumn()
   _id: ObjectId;
-
   @Column()
   userId: string;
+  @Column({ default: 0 })
+  balance: number = 0;
 
-  @Column({ type: 'decimal', default: 0 })
-  balance: number;
+    @Column({ type: 'decimal', precision: 15, scale: 2, default: 0 })
+  ledgerBalance: number;
 
-  @Column({ type: 'decimal', default: 0 })
-  totalDeposits: number;
+  @Column({ default: 0 })
+availableBalance: number = 0;
 
-  @Column({ type: 'decimal', default: 0 })
-  totalSpent: number;
+  @Column({ default: 0 })
+  totalDeposits: number = 0;
+
+  @Column({ default: 0 })
+  totalSpent: number = 0;
+
+  @Column({ default: 0 })
+  version: number = 0;
 
   @CreateDateColumn()
   createdAt: Date;
@@ -28,41 +41,3 @@ export class Wallet {
     return this._id.toHexString();
   }
 }
-
-
-
-
-// // ============================================
-// // src/wallet/entities/wallet.entity.ts
-// // Wallet entity (CORRECTED FOR MONGODB)
-// // ============================================
-// import { Entity, Column, ObjectIdColumn, CreateDateColumn, UpdateDateColumn } from 'typeorm';
-// import { ObjectId } from 'mongodb';
-
-// @Entity('wallets')
-// export class Wallet {
-//   @ObjectIdColumn()
-//   _id: ObjectId;
-
-//   @Column()
-//   userId: string;
-
-//   @Column() // Remove type: 'decimal'
-//   balance: number;
-
-//   @Column() // Remove type: 'decimal'
-//   totalDeposits: number;
-
-//   @Column() // Remove type: 'decimal'
-//   totalSpent: number;
-
-//   @CreateDateColumn()
-//   createdAt: Date;
-
-//   @UpdateDateColumn()
-//   updatedAt: Date;
-
-//   get id(): string {
-//     return this._id.toHexString();
-//   }
-// }

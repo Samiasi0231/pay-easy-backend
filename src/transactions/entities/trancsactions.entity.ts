@@ -1,8 +1,10 @@
-// ============================================
-// src/transactions/entities/transaction.entity.ts
-// Transaction entity (CORRECTED FOR MONGODB)
-// ============================================
-import { Entity, Column, ObjectIdColumn, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import {
+  Entity,
+  Column,
+  ObjectIdColumn,
+  CreateDateColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 import { ObjectId } from 'mongodb';
 
 export enum TransactionType {
@@ -15,10 +17,11 @@ export enum TransactionType {
 }
 
 export enum TransactionStatus {
-  SUCCESS = 'success',
   PENDING = 'pending',
-  FAILED = 'failed',
   PROCESSING = 'processing',
+  SUCCESS = 'success',
+  FAILED = 'failed',
+  REFUNDED = 'refunded',
 }
 
 @Entity('transactions')
@@ -32,23 +35,33 @@ export class Transaction {
   @Column()
   reference: string;
 
-  @Column() // Remove type: 'enum' for MongoDB
+  @Column()
   type: TransactionType;
 
-  @Column() // Remove type: 'enum' for MongoDB
-  status: TransactionStatus;
+  @Column()
+  status: TransactionStatus = TransactionStatus.PENDING;
 
-  @Column() // Remove type: 'decimal' for MongoDB
+  @Column()
   amount: number;
 
-  @Column() // Remove type: 'decimal' for MongoDB
-  fee: number;
+  @Column()
+  fee: number = 0;
 
-  @Column() // Remove type: 'decimal' for MongoDB
+  @Column()
   totalAmount: number;
 
-  @Column() // type: 'object' works, or just remove it
-  metadata: {
+  @Column({ nullable: true })
+  description?: string;
+
+  // ✅ VTPass request_id — used to query status or reconcile with VTPass dashboard
+  @Column({ nullable: true })
+  providerReference?: string;
+
+  @Column({ nullable: true })
+  errorMessage?: string;
+
+  @Column(() => Object)
+  metadata?: {
     network?: string;
     phone?: string;
     planId?: string;
@@ -62,15 +75,6 @@ export class Transaction {
     customerName?: string;
     address?: string;
   };
-
-  @Column({ nullable: true })
-  description: string;
-
-  @Column({ nullable: true })
-  providerReference: string;
-
-  @Column({ nullable: true })
-  errorMessage: string;
 
   @CreateDateColumn()
   createdAt: Date;

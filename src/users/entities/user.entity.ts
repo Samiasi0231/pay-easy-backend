@@ -1,4 +1,11 @@
-import { Entity, Column, ObjectIdColumn, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+
+import {
+  Entity,
+  Column,
+  ObjectIdColumn,
+  CreateDateColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 import { ObjectId } from 'mongodb';
 
 @Entity('users')
@@ -15,6 +22,7 @@ export class User {
   @Column()
   phone: string;
 
+  
   @Column({ select: false })
   password: string;
 
@@ -36,8 +44,17 @@ export class User {
   @Column({ nullable: true })
   resetPasswordExpires?: Date;
 
+  @Column({ nullable: true })
+  walletCreatedAt?: Date;
+
   @CreateDateColumn()
   createdAt: Date;
+
+  @Column({ type: 'string', nullable: true })
+emailOtp: string | null
+
+@Column({ type: 'date', nullable: true })
+emailOtpExpires: Date | null
 
   @UpdateDateColumn()
   updatedAt: Date;

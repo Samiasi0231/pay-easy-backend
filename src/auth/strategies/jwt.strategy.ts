@@ -23,7 +23,6 @@ async validate(payload: any) {
     throw new UnauthorizedException('User account is deactivated');
   }
 
-  // ✅ Return structured object
   return {
     userId: user._id.toString(),
     email: user.email,

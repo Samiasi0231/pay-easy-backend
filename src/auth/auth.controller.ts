@@ -3,6 +3,8 @@ import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { ChangePasswordDto } from './dto/chnage-password.dto';
+import { VerifyOtpDto } from './dto/verify-otp.dto';   
+import { ResendOtpDto } from './dto/resend-otp.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 
@@ -27,5 +29,15 @@ export class AuthController {
     @Body() changePasswordDto: ChangePasswordDto,
   ) {
     return await this.authService.changePassword(userId, changePasswordDto);
+  }
+
+ @Post('verify-otp')                                 
+  async verifyOtp(@Body() dto: VerifyOtpDto) {
+    return await this.authService.verifyOtp(dto.email, dto.otp);
+  }
+
+   @Post('resend-otp')                                  
+  async resendOtp(@Body() dto: ResendOtpDto) {
+    return await this.authService.resendOtp(dto.email);
   }
 }

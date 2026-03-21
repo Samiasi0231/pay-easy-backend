@@ -1,4 +1,12 @@
-import { Controller, Get, Post, Body, Param, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  UseGuards,
+} from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { VtuService } from './vtu.service';
 import { PurchaseAirtimeDto } from './dto/airtime.dto';
 import { PurchaseDataDto } from './dto/data.dto';
@@ -8,12 +16,14 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 
 @Controller('vtu')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard) 
 export class VtuController {
   constructor(private readonly vtuService: VtuService) {}
 
   // ============== AIRTIME ==============
 
+  // ✅ Tighter throttle on financial transactions: 10 per minute per user
+  @Throttle({ default: { ttl: 60000, limit: 10 } })
   @Post('airtime')
   async purchaseAirtime(
     @CurrentUser('userId') userId: string,
@@ -29,6 +39,7 @@ export class VtuController {
     return await this.vtuService.getDataPlans(network);
   }
 
+  @Throttle({ default: { ttl: 60000, limit: 10 } })
   @Post('data')
   async purchaseData(
     @CurrentUser('userId') userId: string,
@@ -36,8 +47,6 @@ export class VtuController {
   ) {
     return await this.vtuService.purchaseData(userId, purchaseDataDto);
   }
-
-  // ============== ELECTRICITY ==============
 
   @Post('electricity/verify')
   async verifyMeter(@Body() verifyMeterDto: VerifyMeterDto) {
@@ -48,6 +57,7 @@ export class VtuController {
     );
   }
 
+  @Throttle({ default: { ttl: 60000, limit: 10 } })
   @Post('electricity')
   async purchaseElectricity(
     @CurrentUser('userId') userId: string,
@@ -71,6 +81,7 @@ export class VtuController {
     return await this.vtuService.getCablePackages(provider);
   }
 
+  @Throttle({ default: { ttl: 60000, limit: 10 } })
   @Post('cable')
   async purchaseCable(
     @CurrentUser('userId') userId: string,

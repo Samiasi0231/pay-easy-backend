@@ -1,4 +1,14 @@
-import { Controller, Get, Post, Body, UseGuards, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  UseGuards,
+  Query,
+  ParseIntPipe,
+  DefaultValuePipe,
+} from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { WalletService } from './wallet.service';
 import { PaymentService } from '../payment/payment.service';
 import { TransactionsService } from '../transactions/transactions.service';
@@ -15,7 +25,7 @@ export class WalletController {
     private readonly paymentService: PaymentService,
     private readonly transactionsService: TransactionsService,
   ) {}
-
+  @Throttle({ default: { ttl: 60000, limit: 30 } })
   @Get('balance')
   async getBalance(@CurrentUser('userId') userId: string) {
     return await this.walletService.getBalance(userId);
@@ -29,7 +39,6 @@ export class WalletController {
   ) {
     const paymentMethod = topupWalletDto.paymentMethod || 'paystack';
 
-    // Initialize payment
     const paymentData = await this.paymentService.initializePayment(
       userId,
       email,
@@ -50,17 +59,20 @@ export class WalletController {
       userId,
     );
   }
-
   @Get('transactions')
   async getWalletTransactions(
     @CurrentUser('userId') userId: string,
-    @Query('page') page: number = 1,
-    @Query('limit') limit: number = 20,
+    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
+    @Query('limit', new DefaultValuePipe(20), ParseIntPipe) limit: number,
+    @Query('type') type?: string,
   ) {
+  
+    const safeLimit = Math.min(limit, 100);
+
     return await this.transactionsService.findUserTransactions(userId, {
       page,
-      limit,
-      type: 'wallet_topup' as any,
+      limit: safeLimit,
+      type: type as any,  
     });
   }
 }
